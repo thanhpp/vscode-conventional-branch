@@ -14,12 +14,12 @@ import { slugify } from "../../branch/sanitizer";
  */
 export async function inputUserStep(ctx: WizardContext): Promise<StepResult> {
   const cached = ctx.extensionContext.globalState.get<string>(GLOBAL_STATE_KEYS.USER_CACHE, "");
-  const defaultValue = cached || ctx.config.user || "";
+  const defaultValue = ctx.lastValues["user"] ?? cached ?? ctx.config.user ?? "";
 
   return new Promise<StepResult>((resolve) => {
     const inputBox = vscode.window.createInputBox();
     inputBox.title = "Conventional Branch — Step: User Prefix";
-    inputBox.prompt = "Enter your username or initials (used as branch prefix)";
+    inputBox.prompt = "Enter your username or initials (leave empty to skip)";
     inputBox.placeholder = "e.g. ty, john, alice";
     inputBox.value = defaultValue;
     inputBox.ignoreFocusOut = true;

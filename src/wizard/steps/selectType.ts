@@ -42,6 +42,14 @@ export async function selectTypeStep(ctx: WizardContext): Promise<StepResult> {
     qp.items = items;
     qp.ignoreFocusOut = true;
 
+    const lastType = ctx.lastValues["type"];
+    if (lastType) {
+      const match = items.find((i) => i.label === lastType);
+      if (match) {
+        qp.activeItems = [match];
+      }
+    }
+
     let resolved = false;
 
     function done(result: StepResult) {

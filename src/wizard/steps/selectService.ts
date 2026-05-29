@@ -52,6 +52,14 @@ async function selectServiceFromList(ctx: WizardContext): Promise<StepResult> {
     qp.items = items;
     qp.ignoreFocusOut = true;
 
+    const lastService = ctx.lastValues["service"];
+    if (lastService) {
+      const match = items.find((i) => i.label === lastService);
+      if (match) {
+        qp.activeItems = [match];
+      }
+    }
+
     let resolved = false;
 
     function done(result: StepResult) {
@@ -98,6 +106,7 @@ async function inputServiceFreeText(ctx: WizardContext): Promise<StepResult> {
     inputBox.title = `Conventional Branch — Step: Service${preview ? `  →  ${preview}` : ""}`;
     inputBox.prompt = "Enter a service or component name (leave empty to skip)";
     inputBox.placeholder = "e.g. order-service, auth-api, payments";
+    inputBox.value = ctx.lastValues["service"] ?? "";
     inputBox.ignoreFocusOut = true;
     inputBox.buttons = [
       {

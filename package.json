@@ -58,7 +58,7 @@
       "properties": {
         "conventionalBranch.format": {
           "type": "string",
-          "default": "{user}/{scope}/{type}/{service}/{description}",
+          "default": "{scope}/{type}/{service}/{description}",
           "description": "Branch name template. Use {user}, {scope}, {type}, {service}, {description} as placeholders."
         },
         "conventionalBranch.user": {
@@ -74,16 +74,10 @@
           "default": [
             "feat",
             "fix",
-            "hotfix",
-            "chore",
             "refactor",
-            "docs",
-            "test",
             "ci",
-            "perf",
-            "style",
-            "build",
-            "revert"
+            "deploy",
+            "optimize"
           ],
           "description": "Selectable branch types."
         },

@@ -5,23 +5,17 @@
 export const DEFAULT_TYPES: string[] = [
   "feat",
   "fix",
-  "hotfix",
-  "chore",
   "refactor",
-  "docs",
-  "test",
   "ci",
-  "perf",
-  "style",
-  "build",
-  "revert",
+  "deploy",
+  "optimize",
 ];
 
 export const DEFAULT_SCOPES: string[] = [];
 
 export const DEFAULT_SERVICES: string[] = [];
 
-export const DEFAULT_FORMAT = "{user}/{scope}/{type}/{service}/{description}";
+export const DEFAULT_FORMAT = "{scope}/{type}/{service}/{description}";
 
 export const DEFAULT_DESCRIPTION_SEPARATOR = "-";
 

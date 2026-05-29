@@ -71,6 +71,7 @@ export async function runWizard(
 
   const ctx: WizardContext = {
     collected: {},
+    lastValues: {},
     format: config.format,
     config,
     extensionContext,
@@ -102,6 +103,7 @@ export async function runWizard(
     }
 
     ctx.collected[step.variable] = result;
+    ctx.lastValues[step.variable] = result;
     stepIndex++;
   }
 

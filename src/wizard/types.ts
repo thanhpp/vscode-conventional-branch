@@ -7,6 +7,8 @@ import type * as vscode from "vscode";
 export interface WizardContext {
   /** Values collected so far, keyed by variable name (e.g. "user", "type") */
   collected: Record<string, string>;
+  /** Session-level draft values — set when collected, never cleared on back-navigation */
+  lastValues: Record<string, string>;
   /** The branch format template */
   format: string;
   /** Extension configuration */
