@@ -43,20 +43,14 @@ var vscode = __toESM(require("vscode"));
 var DEFAULT_TYPES = [
   "feat",
   "fix",
-  "hotfix",
-  "chore",
   "refactor",
-  "docs",
-  "test",
   "ci",
-  "perf",
-  "style",
-  "build",
-  "revert"
+  "deploy",
+  "optimize"
 ];
 var DEFAULT_SCOPES = [];
 var DEFAULT_SERVICES = [];
-var DEFAULT_FORMAT = "{user}/{scope}/{type}/{service}/{description}";
+var DEFAULT_FORMAT = "{scope}/{type}/{service}/{description}";
 var DEFAULT_DESCRIPTION_SEPARATOR = "-";
 var DEFAULT_MAX_LENGTH = 80;
 var MRU_MAX_ITEMS = 10;
@@ -224,11 +218,11 @@ function formatBranch(format, values, options) {
 var vscode3 = __toESM(require("vscode"));
 async function inputUserStep(ctx) {
   const cached = ctx.extensionContext.globalState.get(GLOBAL_STATE_KEYS.USER_CACHE, "");
-  const defaultValue = cached || ctx.config.user || "";
+  const defaultValue = ctx.lastValues["user"] ?? cached ?? ctx.config.user ?? "";
   return new Promise((resolve) => {
     const inputBox = vscode3.window.createInputBox();
     inputBox.title = "Conventional Branch \u2014 Step: User Prefix";
-    inputBox.prompt = "Enter your username or initials (used as branch prefix)";
+    inputBox.prompt = "Enter your username or initials (leave empty to skip)";
     inputBox.placeholder = "e.g. ty, john, alice";
     inputBox.value = defaultValue;
     inputBox.ignoreFocusOut = true;
@@ -291,6 +285,13 @@ async function selectTypeStep(ctx) {
     qp.placeholder = "Select a branch type";
     qp.items = items;
     qp.ignoreFocusOut = true;
+    const lastType = ctx.lastValues["type"];
+    if (lastType) {
+      const match = items.find((i) => i.label === lastType);
+      if (match) {
+        qp.activeItems = [match];
+      }
+    }
     let resolved = false;
     function done(result) {
       if (!resolved) {
@@ -361,6 +362,13 @@ async function selectScopeFromList(ctx) {
     qp.placeholder = ctx.config.scopeRequired ? "Select a scope" : "Select a scope (optional)";
     qp.items = items;
     qp.ignoreFocusOut = true;
+    const lastScope = ctx.lastValues["scope"];
+    if (lastScope) {
+      const match = items.find((i) => i.label === lastScope);
+      if (match) {
+        qp.activeItems = [match];
+      }
+    }
     let resolved = false;
     function done(result) {
       if (!resolved) {
@@ -398,6 +406,7 @@ async function inputScopeFreeText(ctx) {
     inputBox.title = `Conventional Branch \u2014 Step: Scope${preview ? `  \u2192  ${preview}` : ""}`;
     inputBox.prompt = ctx.config.scopeRequired ? "Enter a scope for this branch" : "Enter a scope for this branch (leave empty to skip)";
     inputBox.placeholder = "e.g. api, auth, payments";
+    inputBox.value = ctx.lastValues["scope"] ?? "";
     inputBox.ignoreFocusOut = true;
     inputBox.buttons = [
       {
@@ -481,6 +490,13 @@ async function selectServiceFromList(ctx) {
     qp.placeholder = "Select a service or component (optional)";
     qp.items = items;
     qp.ignoreFocusOut = true;
+    const lastService = ctx.lastValues["service"];
+    if (lastService) {
+      const match = items.find((i) => i.label === lastService);
+      if (match) {
+        qp.activeItems = [match];
+      }
+    }
     let resolved = false;
     function done(result) {
       if (!resolved) {
@@ -518,6 +534,7 @@ async function inputServiceFreeText(ctx) {
     inputBox.title = `Conventional Branch \u2014 Step: Service${preview ? `  \u2192  ${preview}` : ""}`;
     inputBox.prompt = "Enter a service or component name (leave empty to skip)";
     inputBox.placeholder = "e.g. order-service, auth-api, payments";
+    inputBox.value = ctx.lastValues["service"] ?? "";
     inputBox.ignoreFocusOut = true;
     inputBox.buttons = [
       {
@@ -577,6 +594,7 @@ async function inputDescriptionStep(ctx) {
     inputBox.title = "Conventional Branch \u2014 Step: Description";
     inputBox.prompt = "Enter a short description (words will be joined with separator)";
     inputBox.placeholder = "e.g. add rate limiter, fix login bug";
+    inputBox.value = ctx.lastValues["description"] ?? "";
     inputBox.ignoreFocusOut = true;
     inputBox.buttons = [
       {
@@ -661,6 +679,7 @@ async function runWizard(config, extensionContext) {
   }
   const ctx = {
     collected: {},
+    lastValues: {},
     format: config.format,
     config,
     extensionContext
@@ -682,6 +701,7 @@ async function runWizard(config, extensionContext) {
       continue;
     }
     ctx.collected[step.variable] = result;
+    ctx.lastValues[step.variable] = result;
     stepIndex++;
   }
   const rawBranchName = formatBranch(ctx.format, ctx.collected, {

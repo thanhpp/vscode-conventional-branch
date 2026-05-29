@@ -58,6 +58,14 @@ async function selectScopeFromList(ctx: WizardContext): Promise<StepResult> {
     qp.items = items;
     qp.ignoreFocusOut = true;
 
+    const lastScope = ctx.lastValues["scope"];
+    if (lastScope) {
+      const match = items.find((i) => i.label === lastScope);
+      if (match) {
+        qp.activeItems = [match];
+      }
+    }
+
     let resolved = false;
 
     function done(result: StepResult) {
@@ -106,6 +114,7 @@ async function inputScopeFreeText(ctx: WizardContext): Promise<StepResult> {
       ? "Enter a scope for this branch"
       : "Enter a scope for this branch (leave empty to skip)";
     inputBox.placeholder = "e.g. api, auth, payments";
+    inputBox.value = ctx.lastValues["scope"] ?? "";
     inputBox.ignoreFocusOut = true;
     inputBox.buttons = [
       {

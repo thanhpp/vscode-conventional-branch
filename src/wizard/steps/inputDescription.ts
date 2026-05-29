@@ -18,6 +18,7 @@ export async function inputDescriptionStep(ctx: WizardContext): Promise<StepResu
     inputBox.title = "Conventional Branch — Step: Description";
     inputBox.prompt = "Enter a short description (words will be joined with separator)";
     inputBox.placeholder = "e.g. add rate limiter, fix login bug";
+    inputBox.value = ctx.lastValues["description"] ?? "";
     inputBox.ignoreFocusOut = true;
     inputBox.buttons = [
       {
